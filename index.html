@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en" data-theme="neon">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>SNAKE – Classic Arcade</title>
+    <meta
+      name="description"
+      content="A modern, responsive browser Snake arcade game with four game modes, three visual themes, synthesized Web Audio effects, local high scores, and offline PWA support."
+    />
+    <meta property="og:title" content="SNAKE – Classic Arcade" />
+    <meta
+      property="og:description"
+      content="A modern, responsive browser Snake arcade game with four game modes, three visual themes, synthesized Web Audio effects, local high scores, and offline PWA support."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0B111B" id="meta-theme-color" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="SNAKE" />
+    <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+    <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <!-- Screen reader live status announcements -->
+    <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Non-intrusive offline connectivity indicator -->
+    <div id="offline-banner" class="offline-banner" role="status" hidden>
+      <span class="offline-text">Offline mode · Local play &amp; scores remain active</span>
+    </div>
+
+    <div class="app-shell">
+      <!-- ==================== HOME SCREEN ==================== -->
+      <main id="screen-home" class="screen screen-home" aria-labelledby="home-title">
+        <div class="home-container">
+          <header class="brand-hero">
+            <div class="brand-logo" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="52" height="52" fill="none">
+                <rect width="64" height="64" rx="14" class="logo-bg" />
+                <rect x="6" y="6" width="52" height="52" rx="10" class="logo-board" />
+                <rect x="13" y="38" width="11" height="11" rx="3" class="logo-seg-1" />
+                <rect x="23" y="38" width="11" height="11" rx="3" class="logo-seg-2" />
+                <rect x="23" y="27" width="11" height="12" rx="3" class="logo-seg-3" />
+                <rect x="23" y="16" width="11" height="12" rx="3" class="logo-seg-3" />
+                <rect x="33" y="16" width="12" height="11" rx="3.5" class="logo-head" />
+                <circle cx="41.5" cy="19.5" r="1.3" class="logo-eye" />
+                <circle cx="41.5" cy="23.5" r="1.3" class="logo-eye" />
+                <circle cx="47" cy="42" r="4.5" class="logo-food" />
+              </svg>
+            </div>
+            <div class="brand-text">
+              <h1 id="home-title" class="game-title">SNAKE</h1>
+              <p class="game-subtitle">Classic Arcade</p>
+            </div>
+          </header>
+
+          <section class="home-panel" aria-label="Game Setup">
+            <!-- Mode selection -->
+            <div class="setup-group">
+              <div class="setup-header">
+                <span class="setup-label" id="mode-label">Game Mode</span>
+                <span class="setup-meta" id="home-best-display">Best: 0</span>
+              </div>
+              <div
+                class="option-grid option-grid-4"
+                role="radiogroup"
+                aria-labelledby="mode-label"
+                id="mode-selector"
+              >
+                <button
+                  type="button"
+                  class="option-btn"
+                  role="radio"
+                  aria-checked="true"
+                  data-mode="classic"
+                >
+                  Classic
+                </button>
+                <button
+                  type="button"
+                  class="option-btn"
+                  role="radio"
+                  aria-checked="false"
+                  data-mode="endless"
+                >
+                  Endless
+                </button>
+                <button
+                  type="button"
+                  class="option-btn"
+                  role="radio"
+                  aria-checked="false"
+                  data-mode="challenge"
+                >
+                  Challenge
+                </button>
+                <button
+                  type="button"
+                  class="option-btn"
+                  role="radio"
+                  aria-checked="false"
+                  data-mode="time_attack"
+                >
+                  Time Attack
+                </button>
+              </div>
+              <p class="setup-description" id="mode-description">
+                Traditional arcade rules. Avoid walls and your own tail as speed rises.
+              </p>
+            </div>
+
+            <!-- Difficulty selection -->
+            <div class="setup-group">
+              <div class="setup-header">
+                <span class="setup-label" id="difficulty-label">Difficulty</span>
+                <span class="setup-meta" id="difficulty-speed-meta">130 ms / step</span>
+              </div>
+              <div
+                class="option-grid option-grid-3"
+                role="radiogroup"
+                aria-labelledby="difficulty-label"
+                id="difficulty-selector"
+              >
+                <button
+                  type="button"
+                  class="option-btn"
+                  role="radio"
+                  aria-checked="false"
+                  data-difficulty="easy"
+                >
+                  Easy
+                </button>
+                <button
+                  type="button"
+                  class="option-btn"
+                  role="radio"
+                  aria-checked="true"
+                  data-difficulty="normal"
+                >
+                  Normal
+                </button>
+                <button
+                  type="button"
+                  class="option-btn"
+                  role="radio"
+                  aria-checked="false"
+                  data-difficulty="hard"
+                >
+                  Hard
+                </button>
+              </div>
+            </div>
+
+            <!-- Primary CTA -->
+            <button type="button" id="btn-play" class="btn btn-primary btn-play">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                <path d="M8 5.14v14l11-7-11-7z" />
+              </svg>
+              <span>Play Game</span>
+            </button>
+
+            <!-- Secondary Menu Actions -->
+            <nav class="home-nav" aria-label="Game menus">
+              <button type="button" id="btn-home-scores" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                  <path d="M4 22h16" />
+                  <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                  <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                </svg>
+                <span>High Scores</span>
+              </button>
+              <button type="button" id="btn-home-settings" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                </svg>
+                <span>Settings</span>
+              </button>
+              <button type="button" id="btn-home-help" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+                <span>How to Play</span>
+              </button>
+            </nav>
+
+            <!-- PWA Install Button (hidden when standalone or unavailable) -->
+            <button type="button" id="btn-install-app" class="btn btn-ghost btn-install" hidden>
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span id="btn-install-label">Install App</span>
+            </button>
+          </section>
+
+          <footer class="home-footer">
+            <span>20×20 Grid</span>
+            <span aria-hidden="true">·</span>
+            <span>Keyboard, Swipe &amp; Touch</span>
+            <span aria-hidden="true">·</span>
+            <span>Offline Ready</span>
+          </footer>
+        </div>
+      </main>
+
+      <!-- ==================== ACTIVE GAMEPLAY SCREEN ==================== -->
+      <section id="screen-game" class="screen screen-game" aria-label="Snake Game" hidden>
+        <!-- Compact top bar -->
+        <header class="game-topbar">
+          <div class="topbar-left">
+            <button
+              type="button"
+              id="btn-back-home"
+              class="icon-btn"
+              aria-label="Return to Home"
+              title="Home"
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+            <div class="topbar-brand">
+              <span class="topbar-title">SNAKE</span>
+              <span class="topbar-sep" aria-hidden="true">·</span>
+              <span class="topbar-meta" id="hud-mode-meta">Classic · Normal</span>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <button
+              type="button"
+              id="btn-sound-toggle"
+              class="icon-btn"
+              aria-label="Toggle sound effects"
+              aria-pressed="true"
+              title="Sound"
+            >
+              <svg id="icon-sound-on" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+              <svg id="icon-sound-off" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              id="btn-game-settings"
+              class="icon-btn"
+              aria-label="Open Settings"
+              title="Settings"
+            >
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              id="btn-fullscreen"
+              class="icon-btn"
+              aria-label="Toggle Fullscreen"
+              title="Fullscreen"
+              hidden
+            >
+              <svg id="icon-fs-enter" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 3 21 3 21 9" />
+                <polyline points="9 21 3 21 3 15" />
+                <line x1="21" y1="3" x2="14" y2="10" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+              </svg>
+              <svg id="icon-fs-exit" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <polyline points="4 14 10 14 10 20" />
+                <polyline points="20 10 14 10 14 4" />
+                <line x1="14" y1="10" x2="21" y2="3" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Main Responsive Game Workspace -->
+        <div class="game-workspace">
+          <!-- Primary Anchor: Board + HUD -->
+          <div class="board-column">
+            <!-- Score / Best / Level / Timer HUD -->
+            <div class="hud-strip" aria-label="Game statistics">
+              <div class="hud-card">
+                <span class="hud-label">Score</span>
+                <span class="hud-value" id="hud-score">0</span>
+              </div>
+              <div class="hud-card">
+                <span class="hud-label">Best</span>
+                <span class="hud-value" id="hud-best">0</span>
+              </div>
+              <div class="hud-card">
+                <span class="hud-label">Level</span>
+                <span class="hud-value" id="hud-level">1</span>
+              </div>
+              <div class="hud-card" id="hud-timer-card">
+                <span class="hud-label" id="hud-timer-label">Time</span>
+                <span class="hud-value" id="hud-timer">00:00</span>
+              </div>
+            </div>
+
+            <!-- Bonus food countdown bar (reserved thin track to avoid layout jump) -->
+            <div class="bonus-track-wrap" id="bonus-track-wrap" aria-hidden="true">
+              <div class="bonus-track-label">
+                <span>Golden Bonus (+30)</span>
+                <span id="bonus-timer-text">5.0s</span>
+              </div>
+              <div class="bonus-track">
+                <div class="bonus-fill" id="bonus-fill"></div>
+              </div>
+            </div>
+
+            <!-- Central Square Game Board -->
+            <div class="board-stage" id="board-stage">
+              <div class="board-frame" id="board-frame">
+                <canvas
+                  id="game-canvas"
+                  class="game-canvas"
+                  role="img"
+                  aria-label="Snake game board"
+                ></canvas>
+
+                <!-- Level-Up / Milestone Toast -->
+                <div id="board-toast" class="board-toast" aria-hidden="true"></div>
+
+                <!-- READY Overlay -->
+                <div id="overlay-ready" class="board-overlay board-overlay-ready" hidden>
+                  <div class="ready-card">
+                    <p class="ready-prompt">Press Arrow / WASD, swipe, or tap Start</p>
+                    <button type="button" id="btn-ready-start" class="btn btn-primary btn-sm">
+                      Start
+                    </button>
+                  </div>
+                </div>
+
+                <!-- PAUSED Overlay -->
+                <div
+                  id="overlay-pause"
+                  class="board-overlay"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="pause-heading"
+                  hidden
+                >
+                  <div class="overlay-card">
+                    <h2 id="pause-heading" class="overlay-title">Game Paused</h2>
+                    <p class="overlay-subtitle" id="pause-meta">Score: 0 · Level 1</p>
+                    <div class="overlay-actions">
+                      <button type="button" id="btn-resume" class="btn btn-primary">
+                        Resume Game
+                      </button>
+                      <button type="button" id="btn-pause-restart" class="btn btn-secondary">
+                        Restart Game
+                      </button>
+                      <button type="button" id="btn-pause-home" class="btn btn-ghost">
+                        Return to Home
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- GAME OVER Overlay -->
+                <div
+                  id="overlay-gameover"
+                  class="board-overlay"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="gameover-heading"
+                  hidden
+                >
+                  <div class="overlay-card">
+                    <h2 id="gameover-heading" class="overlay-title">Game Over</h2>
+                    <p class="overlay-reason" id="gameover-reason">Wall collision</p>
+                    <div class="new-best-banner" id="gameover-newhigh" hidden>
+                      New High Score!
+                    </div>
+                    <dl class="result-stats">
+                      <div class="result-stat">
+                        <dt>Final Score</dt>
+                        <dd id="go-score">0</dd>
+                      </div>
+                      <div class="result-stat">
+                        <dt>Personal Best</dt>
+                        <dd id="go-best">0</dd>
+                      </div>
+                      <div class="result-stat">
+                        <dt>Level Reached</dt>
+                        <dd id="go-level">1</dd>
+                      </div>
+                      <div class="result-stat">
+                        <dt>Food Consumed</dt>
+                        <dd id="go-food">0</dd>
+                      </div>
+                      <div class="result-stat result-stat-wide">
+                        <dt>Time Played</dt>
+                        <dd id="go-time">00:00</dd>
+                      </div>
+                    </dl>
+                    <div class="overlay-actions">
+                      <button type="button" id="btn-play-again" class="btn btn-primary">
+                        Play Again
+                      </button>
+                      <button type="button" id="btn-gameover-home" class="btn btn-ghost">
+                        Return to Home
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- VICTORY Overlay -->
+                <div
+                  id="overlay-victory"
+                  class="board-overlay"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="victory-heading"
+                  hidden
+                >
+                  <div class="overlay-card">
+                    <h2 id="victory-heading" class="overlay-title overlay-title-victory">
+                      Victory!
+                    </h2>
+                    <p class="overlay-reason">
+                      Board cleared! You filled every playable cell.
+                    </p>
+                    <div class="new-best-banner" id="victory-newhigh" hidden>
+                      New High Score!
+                    </div>
+                    <dl class="result-stats">
+                      <div class="result-stat">
+                        <dt>Final Score</dt>
+                        <dd id="vic-score">0</dd>
+                      </div>
+                      <div class="result-stat">
+                        <dt>Personal Best</dt>
+                        <dd id="vic-best">0</dd>
+                      </div>
+                      <div class="result-stat">
+                        <dt>Level Reached</dt>
+                        <dd id="vic-level">1</dd>
+                      </div>
+                      <div class="result-stat">
+                        <dt>Food Consumed</dt>
+                        <dd id="vic-food">0</dd>
+                      </div>
+                      <div class="result-stat result-stat-wide">
+                        <dt>Time Played</dt>
+                        <dd id="vic-time">00:00</dd>
+                      </div>
+                    </dl>
+                    <div class="overlay-actions">
+                      <button type="button" id="btn-victory-again" class="btn btn-primary">
+                        Play Again
+                      </button>
+                      <button type="button" id="btn-victory-home" class="btn btn-ghost">
+                        Return to Home
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls Column (Below on mobile portrait & desktop, Beside on short landscape) -->
+          <aside class="controls-column" aria-label="Game controls">
+            <!-- Quick action controls -->
+            <div class="game-actions-row">
+              <button
+                type="button"
+                id="btn-pause-toggle"
+                class="btn btn-secondary action-btn"
+                aria-label="Pause or resume game"
+              >
+                <svg id="icon-pause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                  <rect x="6" y="4" width="4" height="16" rx="1" />
+                  <rect x="14" y="4" width="4" height="16" rx="1" />
+                </svg>
+                <svg id="icon-resume" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" hidden>
+                  <path d="M8 5.14v14l11-7-11-7z" />
+                </svg>
+                <span id="label-pause-toggle">Pause</span>
+              </button>
+
+              <button
+                type="button"
+                id="btn-restart"
+                class="btn btn-secondary action-btn"
+                aria-label="Restart game"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                <span>Restart</span>
+              </button>
+            </div>
+
+            <!-- Touch-Friendly Directional Control Pad -->
+            <div class="dpad-wrapper" id="dpad-wrapper" aria-label="Directional controls">
+              <div class="dpad" id="dpad">
+                <button
+                  type="button"
+                  class="dpad-btn dpad-up"
+                  data-dir="up"
+                  aria-label="Move Up"
+                >
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m18 15-6-6-6 6" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="dpad-btn dpad-left"
+                  data-dir="left"
+                  aria-label="Move Left"
+                >
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="dpad-btn dpad-down"
+                  data-dir="down"
+                  aria-label="Move Down"
+                >
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="dpad-btn dpad-right"
+                  data-dir="right"
+                  aria-label="Move Right"
+                >
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <p class="controls-hint" id="controls-hint">
+              Arrows / WASD to steer · Space to pause
+            </p>
+          </aside>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== HIGH SCORES MODAL ==================== -->
+    <div
+      id="modal-scores"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="scores-title"
+      hidden
+    >
+      <div class="modal-dialog modal-lg">
+        <header class="modal-header">
+          <h2 id="scores-title" class="modal-title">High Scores &amp; Statistics</h2>
+          <button
+            type="button"
+            class="icon-btn modal-close"
+            data-close-modal="modal-scores"
+            aria-label="Close High Scores"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="modal-body">
+          <!-- Lifetime stats summary -->
+          <div class="stats-summary-grid" aria-label="Lifetime statistics">
+            <div class="summary-item">
+              <span class="summary-label">Games Played</span>
+              <span class="summary-value" id="stat-games-played">0</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Average Score</span>
+              <span class="summary-value" id="stat-avg-score">0</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Food Eaten</span>
+              <span class="summary-value" id="stat-total-food">0</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Time Played</span>
+              <span class="summary-value" id="stat-total-time">0m</span>
+            </div>
+          </div>
+
+          <!-- Filter tabs -->
+          <div class="filter-bar" role="tablist" aria-label="Filter high scores by mode" id="scores-filter-bar">
+            <button type="button" class="filter-tab" role="tab" aria-selected="true" data-filter="all">All</button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="classic">Classic</button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="endless">Endless</button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="challenge">Challenge</button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="time_attack">Time Attack</button>
+          </div>
+
+          <!-- Scores list -->
+          <div class="scores-table-wrap">
+            <table class="scores-table" id="scores-table">
+              <thead>
+                <tr>
+                  <th scope="col">Mode</th>
+                  <th scope="col">Difficulty</th>
+                  <th scope="col" class="col-num">Best</th>
+                  <th scope="col" class="col-num">Level</th>
+                  <th scope="col" class="col-date">Date</th>
+                </tr>
+              </thead>
+              <tbody id="scores-tbody"></tbody>
+            </table>
+            <p class="empty-state" id="scores-empty" hidden>
+              No high scores recorded yet. Play a game to set your first personal best.
+            </p>
+          </div>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" id="btn-clear-scores" class="btn btn-danger-ghost">
+            Clear High Scores
+          </button>
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-scores">
+            Close
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ==================== SETTINGS MODAL ==================== -->
+    <div
+      id="modal-settings"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-title"
+      hidden
+    >
+      <div class="modal-dialog">
+        <header class="modal-header">
+          <h2 id="settings-title" class="modal-title">Settings</h2>
+          <button
+            type="button"
+            class="icon-btn modal-close"
+            data-close-modal="modal-settings"
+            aria-label="Close Settings"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="modal-body">
+          <p class="settings-active-note" id="settings-active-note" hidden>
+            Game paused while adjusting preferences. Theme and audio changes apply immediately without interrupting your run.
+          </p>
+
+          <!-- Audio & Haptics -->
+          <div class="settings-section">
+            <h3 class="settings-heading">Audio &amp; Feedback</h3>
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="toggle-sound" class="setting-name">Sound Effects</label>
+                <span class="setting-desc">Synthesized arcade audio cues</span>
+              </div>
+              <input type="checkbox" id="toggle-sound" class="switch-input" />
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="toggle-music" class="setting-name">Background Music</label>
+                <span class="setting-desc">Optional chiptune loop during play</span>
+              </div>
+              <input type="checkbox" id="toggle-music" class="switch-input" />
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="toggle-vibration" class="setting-name">Vibration</label>
+                <span class="setting-desc" id="vibration-desc">Haptic feedback on mobile devices</span>
+              </div>
+              <input type="checkbox" id="toggle-vibration" class="switch-input" />
+            </div>
+          </div>
+
+          <!-- Visual & Theme -->
+          <div class="settings-section">
+            <h3 class="settings-heading">Appearance</h3>
+            <div class="setting-stack">
+              <span class="setting-name" id="theme-label">Visual Theme</span>
+              <div
+                class="option-grid option-grid-3"
+                role="radiogroup"
+                aria-labelledby="theme-label"
+                id="theme-selector"
+              >
+                <button type="button" class="option-btn" role="radio" aria-checked="true" data-theme-opt="neon">
+                  Neon Arcade
+                </button>
+                <button type="button" class="option-btn" role="radio" aria-checked="false" data-theme-opt="retro">
+                  Retro Classic
+                </button>
+                <button type="button" class="option-btn" role="radio" aria-checked="false" data-theme-opt="light">
+                  Minimal Light
+                </button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="toggle-grid" class="setting-name">Show Grid Lines</label>
+                <span class="setting-desc">Display subtle 20×20 board lines</span>
+              </div>
+              <input type="checkbox" id="toggle-grid" class="switch-input" />
+            </div>
+
+            <div class="setting-stack">
+              <span class="setting-name" id="mobile-ctrl-label">On-Screen Directional Pad</span>
+              <div
+                class="option-grid option-grid-3"
+                role="radiogroup"
+                aria-labelledby="mobile-ctrl-label"
+                id="mobile-controls-selector"
+              >
+                <button type="button" class="option-btn" role="radio" aria-checked="true" data-mobile-ctrl="auto">
+                  Auto
+                </button>
+                <button type="button" class="option-btn" role="radio" aria-checked="false" data-mobile-ctrl="always">
+                  Always On
+                </button>
+                <button type="button" class="option-btn" role="radio" aria-checked="false" data-mobile-ctrl="off">
+                  Off
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Data -->
+          <div class="settings-section">
+            <h3 class="settings-heading">Data</h3>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Reset Statistics</span>
+                <span class="setting-desc">Clear games played, totals, and averages</span>
+              </div>
+              <button type="button" id="btn-reset-stats" class="btn btn-danger-ghost btn-sm">
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="modal-footer modal-footer-end">
+          <button type="button" class="btn btn-primary" data-close-modal="modal-settings">
+            Done
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ==================== HOW TO PLAY MODAL ==================== -->
+    <div
+      id="modal-help"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="help-title"
+      hidden
+    >
+      <div class="modal-dialog modal-lg">
+        <header class="modal-header">
+          <h2 id="help-title" class="modal-title">How to Play</h2>
+          <button
+            type="button"
+            class="icon-btn modal-close"
+            data-close-modal="modal-help"
+            aria-label="Close How to Play"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="modal-body help-content">
+          <section class="help-block">
+            <h3>Core Mechanics</h3>
+            <p>
+              Guide your snake across the 20×20 arcade board to eat food and grow longer.
+              You cannot immediately reverse into your own neck. Colliding with your body
+              ends the run, while filling every playable cell wins the game.
+            </p>
+          </section>
+
+          <section class="help-block">
+            <h3>Scoring &amp; Progression</h3>
+            <ul class="help-list">
+              <li><strong>Normal Food (Circle):</strong> +10 points and increases snake length by 1 segment.</li>
+              <li><strong>Golden Bonus Food (Star):</strong> +30 bonus points! Appears alongside normal food after every 5 normal items and disappears after 5 seconds of active gameplay.</li>
+              <li><strong>Level &amp; Speed:</strong> Every 5 normal food items advances your level and increases speed down to a 55 ms minimum step interval.</li>
+            </ul>
+          </section>
+
+          <section class="help-block">
+            <h3>Game Modes</h3>
+            <ul class="help-list">
+              <li><strong>Classic:</strong> Traditional Snake. Wall or self-collision ends the game.</li>
+              <li><strong>Endless:</strong> Pass through the edges to wrap around to the opposite side. Only self-collision ends the game.</li>
+              <li><strong>Challenge:</strong> Solid chamfered obstacles appear and grow denser with each level while always preserving reachable paths.</li>
+              <li><strong>Time Attack:</strong> Score as many points as possible within a 60-second active countdown. Collisions end the run immediately.</li>
+            </ul>
+          </section>
+
+          <section class="help-block">
+            <h3>Controls</h3>
+            <ul class="help-list">
+              <li><strong>Desktop:</strong> Arrow keys or WASD to steer, Spacebar to pause/resume, Escape to pause or close menus, Enter to start or replay.</li>
+              <li><strong>Mobile &amp; Tablet:</strong> Swipe directly on the board or use the on-screen directional pad.</li>
+            </ul>
+          </section>
+        </div>
+
+        <footer class="modal-footer modal-footer-end">
+          <button type="button" class="btn btn-primary" data-close-modal="modal-help">
+            Got It
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ==================== CONFIRMATION DIALOG ==================== -->
+    <div
+      id="modal-confirm"
+      class="modal-backdrop"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="confirm-title"
+      aria-describedby="confirm-message"
+      hidden
+    >
+      <div class="modal-dialog modal-sm">
+        <header class="modal-header">
+          <h2 id="confirm-title" class="modal-title">Confirm Action</h2>
+        </header>
+        <div class="modal-body">
+          <p id="confirm-message" class="confirm-text">Are you sure?</p>
+        </div>
+        <footer class="modal-footer">
+          <button type="button" id="btn-confirm-cancel" class="btn btn-secondary">Cancel</button>
+          <button type="button" id="btn-confirm-ok" class="btn btn-danger">Confirm</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ==================== iOS INSTALL GUIDE MODAL ==================== -->
+    <div
+      id="modal-ios-install"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ios-install-title"
+      hidden
+    >
+      <div class="modal-dialog modal-sm">
+        <header class="modal-header">
+          <h2 id="ios-install-title" class="modal-title">Install on iPhone / iPad</h2>
+          <button
+            type="button"
+            class="icon-btn modal-close"
+            data-close-modal="modal-ios-install"
+            aria-label="Close installation guide"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </header>
+        <div class="modal-body">
+          <ol class="help-list">
+            <li>Tap the <strong>Share</strong> button in Safari's toolbar.</li>
+            <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+            <li>Tap <strong>Add</strong> to launch SNAKE full-screen offline.</li>
+          </ol>
+        </div>
+        <footer class="modal-footer modal-footer-end">
+          <button type="button" class="btn btn-primary" data-close-modal="modal-ios-install">
+            Close
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "SNAKE – Classic Arcade",
+  "description": "A modern, responsive browser Snake arcade game with four game modes, three visual themes, synthesized Web Audio effects, local high scores, and offline PWA support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

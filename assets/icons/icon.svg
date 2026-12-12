@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="96" fill="#0B111B"/>
+  <rect x="36" y="36" width="440" height="440" rx="68" fill="#101E29" stroke="#23374B" stroke-width="8"/>
+  <g stroke="#93A4B8" stroke-opacity="0.12" stroke-width="2">
+    <line x1="146" y1="56" x2="146" y2="456"/>
+    <line x1="256" y1="56" x2="256" y2="456"/>
+    <line x1="366" y1="56" x2="366" y2="456"/>
+    <line x1="56" y1="146" x2="456" y2="146"/>
+    <line x1="56" y1="256" x2="456" y2="256"/>
+    <line x1="56" y1="366" x2="456" y2="366"/>
+  </g>
+  <!-- Snake body -->
+  <rect x="92" y="302" width="84" height="84" rx="22" fill="#2FA860"/>
+  <rect x="166" y="302" width="84" height="84" rx="22" fill="#38BC6D"/>
+  <rect x="166" y="214" width="84" height="96" rx="22" fill="#42CE79"/>
+  <rect x="166" y="126" width="84" height="96" rx="22" fill="#42CE79"/>
+  <!-- Snake head -->
+  <rect x="240" y="126" width="92" height="84" rx="24" fill="#A3FFB4"/>
+  <!-- Eyes -->
+  <circle cx="304" cy="152" r="9" fill="#0B111B"/>
+  <circle cx="304" cy="184" r="9" fill="#0B111B"/>
+  <!-- Normal food -->
+  <circle cx="384" cy="344" r="34" fill="#FF5263"/>
+  <circle cx="373" cy="332" r="9" fill="#FFB3BC"/>
+  <rect x="380" y="298" width="8" height="16" rx="4" fill="#42CE79"/>
+</svg>
